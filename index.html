@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Plyo Power" />
+    <meta name="theme-color" content="#1b5e3a" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="icon" href="icon.png" />
+    <title>Power Swing Plyo</title>
+    <style>
+      :root {
+        --green-dark: #143d27;
+        --green: #1b5e3a;
+        --green-light: #2e7d4f;
+        --gold: #e0a106;
+        --gold-light: #f2b705;
+        --bg: #f5f6f3;
+        --card: #ffffff;
+        --text: #1c2420;
+        --muted: #6b7570;
+        --border: #e3e6e1;
+        --danger: #c0392b;
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        height: 100%;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .app-header {
+        background: linear-gradient(135deg, var(--green-dark), var(--green));
+        color: white;
+        padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 16px;
+        flex-shrink: 0;
+      }
+      .header-title {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .header-sub {
+        font-size: 13px;
+        opacity: 0.85;
+        margin-top: 2px;
+      }
+      main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 90px);
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+      .tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid var(--border);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        backdrop-filter: blur(6px);
+      }
+      .tab-btn {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 8px 4px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .tab-btn.active {
+        color: var(--green);
+      }
+      .tab-icon {
+        font-size: 21px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border);
+      }
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 17px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      .pill {
+        display: inline-block;
+        background: var(--green);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.3px;
+      }
+      .pill.gold {
+        background: var(--gold);
+      }
+      .pill.outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .big-date {
+        font-size: 21px;
+        font-weight: 700;
+        margin: 4px 0 2px;
+      }
+      .focus-text {
+        font-size: 14px;
+        color: var(--text);
+        margin-top: 8px;
+        line-height: 1.4;
+      }
+
+      .checklist {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+      }
+      .checklist li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        font-size: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .checklist li:last-child {
+        border-bottom: none;
+      }
+      .check-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--green-light);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: white;
+        cursor: pointer;
+      }
+      .check-dot.on {
+        background: var(--green-light);
+      }
+
+      .exercise {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      .exercise-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .exercise-name {
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .exercise-rx {
+        font-size: 12px;
+        color: var(--green);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .exercise-cue {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+      .sets-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .set-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 2px solid var(--green-light);
+        background: white;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .set-btn.done {
+        background: var(--green-light);
+        color: white;
+      }
+      .rest-btn {
+        margin-left: auto;
+        background: var(--gold);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .btn {
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .btn-primary {
+        background: var(--green);
+        color: white;
+      }
+      .btn-primary.done {
+        background: #3c8a5e;
+      }
+      .btn-secondary {
+        background: white;
+        border: 1px solid var(--border);
+        color: var(--text);
+        margin-top: 8px;
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: white;
+      }
+
+      textarea,
+      input[type="range"] {
+        width: 100%;
+      }
+      textarea {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 46px;
+      }
+      .field-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 12px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .sched-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 4px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+      }
+      .sched-row:active {
+        background: #f0f2ef;
+      }
+      .sched-status {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: white;
+        background: var(--border);
+      }
+      .sched-status.done {
+        background: var(--green-light);
+      }
+      .sched-status.today {
+        background: var(--gold);
+      }
+      .sched-status.missed {
+        background: var(--danger);
+      }
+      .sched-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .sched-date {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .sched-phase {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .week-header {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--green);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin: 16px 0 4px;
+      }
+
+      .phase-bar-row {
+        margin-bottom: 12px;
+      }
+      .phase-bar-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      .phase-bar-track {
+        background: var(--border);
+        border-radius: 8px;
+        height: 10px;
+        overflow: hidden;
+      }
+      .phase-bar-fill {
+        background: var(--green-light);
+        height: 100%;
+        border-radius: 8px;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .stat-box {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+      }
+      .stat-num {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--green);
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .info-table td,
+      .info-table th {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+      .back-link {
+        color: var(--green);
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 10px;
+        display: inline-block;
+      }
+      .safety-box {
+        background: #fff7e6;
+        border: 1px solid #f2d28a;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+      .safety-box b {
+        color: #8a5a00;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-header">
+      <div class="header-title">⚡ Power Swing Plyo</div>
+      <div class="header-sub" id="headerDate">
+        A 6-month explosive-power plan for golf distance
+      </div>
+    </div>
+
+    <main>
+      <section id="tab-today" class="tab-panel active"></section>
+      <section id="tab-schedule" class="tab-panel"></section>
+      <section id="tab-progress" class="tab-panel"></section>
+      <section id="tab-info" class="tab-panel"></section>
+    </main>
+
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="today">
+        <span class="tab-icon">🏌️</span><span>Today</span>
+      </button>
+      <button class="tab-btn" data-tab="schedule">
+        <span class="tab-icon">📅</span><span>Schedule</span>
+      </button>
+      <button class="tab-btn" data-tab="progress">
+        <span class="tab-icon">📈</span><span>Progress</span>
+      </button>
+      <button class="tab-btn" data-tab="info">
+        <span class="tab-icon">ℹ️</span><span>Info</span>
+      </button>
+    </nav>
+
+    <script>
+      /* =========================================================
+   POWER SWING PLYO — 6-month plyometric program for golf
+   explosive power. Program: Tue / Thu / Sun, 20 min/session,
+   3-4 plyo exercises x 2 sets, progressive overload across
+   5 phases, Jun 23 2026 -> Dec 31 2026.
+   ========================================================= */
+
+      const PROGRAM_START = new Date(2026, 5, 23); // Jun 23, 2026
+      const PROGRAM_END = new Date(2026, 11, 31); // Dec 31, 2026
+      const RECOVERY_DATES = ["2026-11-26", "2026-12-24"]; // Thanksgiving, Christmas Eve
+
+      const GENERIC_WARMUP = [
+        "March in place, driving knees up – 45 sec",
+        "Arm circles, both directions – 10 each way",
+        "Bodyweight squats, easy tempo – 8 reps",
+        "Ankle circles each foot – 10 each direction",
+      ];
+      const GENERIC_COOLDOWN = [
+        "Standing quad stretch – 20 sec/leg",
+        "Standing hamstring stretch – 20 sec/leg",
+        "Calf stretch against wall – 20 sec/leg",
+        "3 slow deep breaths",
+      ];
+
+      const PHASES = [
+        {
+          id: 1,
+          name: "Foundation",
+          sessions: 12,
+          focus:
+            "Goal: build a safe base before any real jumping. Priorities are soft, quiet landings, ankle/hip prep, and the squat strength that supports every plyometric move that follows.",
+          exercises: [
+            {
+              name: "Squat-to-Stand (paused)",
+              cue: "Slow tempo — 1 sec pause at the bottom, stand tall and squeeze your glutes at the top. This is about control, not speed.",
+              sets: 2,
+              repsStart: 6,
+              repsInc: 1,
+              repsCap: 10,
+              unit: "reps",
+            },
+            {
+              name: "Ankle Hops in Place",
+              cue: "Tiny hops — barely leave the ground. Land softly on the balls of your feet with quiet landings.",
+              sets: 2,
+              repsStart: 6,
+              repsInc: 2,
+              repsCap: 12,
+              unit: "reps",
+            },
+            {
+              name: "Box Step-Up to Balance",
+              cue: "Step up onto the box, stand tall, hold 2 seconds, step down with control. Same lead leg for the whole set.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps/leg",
+            },
+          ],
+        },
+        {
+          id: 2,
+          name: "Base Building",
+          sessions: 15,
+          focus:
+            "Goal: introduce real low-amplitude plyometrics. You'll start using the box for soft step-offs and add your first true jumps, still kept small and controlled.",
+          exercises: [
+            {
+              name: "Box Step-Off, Soft Landing",
+              cue: "Step off the box (don't jump), land on both feet at the same time, knees soft, absorb quietly.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps",
+            },
+            {
+              name: "Small Squat Jump",
+              cue: "Low, controlled jump straight up, land softly in the same spot. Reset fully before the next rep.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps",
+            },
+            {
+              name: "Standing Long Jump (short)",
+              cue: "Jump forward a short, comfortable distance. Stick the landing, then walk back to recover — don't rush the next rep.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps",
+            },
+            {
+              name: "Medicine Ball Chest Pass",
+              cue: "Push the ball explosively away from your chest into open space or a wall, catch/retrieve, reset.",
+              sets: 2,
+              repsStart: 6,
+              repsInc: 1,
+              repsCap: 10,
+              unit: "reps",
+            },
+          ],
+        },
+        {
+          id: 3,
+          name: "Power Development",
+          sessions: 18,
+          focus:
+            "Goal: add reactive power and your first rotational work. The box step-off now flows into a jump, and the medicine ball starts mimicking a golf-swing turn.",
+          exercises: [
+            {
+              name: "Box Step-Off to Vertical Jump",
+              cue: "Step off the box, land soft, and immediately explode straight up into a small jump. Quick ground contact, not a long pause.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps",
+            },
+            {
+              name: "Lateral Bounds",
+              cue: "Small hop side to side, stick each landing for a full second before the next bound.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps/side",
+            },
+            {
+              name: "Medicine Ball Rotational Throw",
+              cue: "Rotate through your hips and core like a golf swing, throw the ball to the side at moderate effort, reset your stance each rep.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps/side",
+            },
+            {
+              name: "Skater Jumps",
+              cue: "Small lateral hop landing on the outside leg, controlled — think 'quiet skate,' not a big bound.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps/side",
+            },
+          ],
+        },
+        {
+          id: 4,
+          name: "Golf-Specific Power",
+          sessions: 18,
+          focus:
+            "Goal: train the exact pattern of a golf swing — hip-driven rotation, single-leg stability, and explosive extension — at higher intent while staying controlled.",
+          exercises: [
+            {
+              name: "Medicine Ball Diagonal Slam",
+              cue: "Low-to-high diagonal path, like driving up through impact. Full extension, then reset your feet.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 8,
+              unit: "reps/side",
+            },
+            {
+              name: "Single-Leg Bound (small)",
+              cue: "Short, controlled bound off one leg landing on the other. Prioritize a clean, balanced landing over distance.",
+              sets: 2,
+              repsStart: 3,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps/side",
+            },
+            {
+              name: "Lateral Box Step-Up to Jump",
+              cue: "Step up onto the box from the side, drive through the hip, and finish with a small jump off the top.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps/side",
+            },
+            {
+              name: "Standing Broad Jump (distance)",
+              cue: "Full-effort forward jump within control — chase a little more distance each week, but only if the landing stays clean.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps",
+            },
+          ],
+        },
+        {
+          id: 5,
+          name: "Peak & Integration",
+          sessions: 20,
+          focus:
+            "Goal: peak for the exercises that transfer most directly to clubhead speed. Volume comes down slightly so each rep can be done at full, crisp intent — quality over quantity heading into year-end.",
+          exercises: [
+            {
+              name: "Medicine Ball Rotational Throw (full speed)",
+              cue: "Same pattern as Phase 3, now at full golf-swing speed and intent. Full recovery between reps.",
+              sets: 2,
+              repsStart: 5,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps/side",
+            },
+            {
+              name: "Box Jump (controlled)",
+              cue: "Jump up onto the box, step down (don't jump down). Focus on a fast, powerful takeoff.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps",
+            },
+            {
+              name: "Lateral Bound to Stick (long)",
+              cue: "Same as Phase 3's lateral bound, now reaching for more distance while still sticking the landing cleanly.",
+              sets: 2,
+              repsStart: 4,
+              repsInc: 1,
+              repsCap: 6,
+              unit: "reps/side",
+            },
+            {
+              name: "Standing Long Jump (max effort)",
+              cue: "Max-effort jump for distance with full recovery between every rep — this is about peak power, not conditioning.",
+              sets: 2,
+              repsStart: 3,
+              repsInc: 1,
+              repsCap: 5,
+              unit: "reps",
+            },
+          ],
+        },
+      ];
+
+      const RECOVERY_SESSION = {
+        isRecovery: true,
+        focus:
+          "Holiday recovery day — skip the plyometrics today. Light mobility only, or take the day fully off. Your program picks back up at full intensity next session.",
+        items: [
+          "Easy 10–15 min walk",
+          "Gentle full-body stretching",
+          "Optional: a few easy practice swings, no explosive drills",
+        ],
+      };
+
+      function toISODate(d) {
+        const y = d.getFullYear(),
+          m = String(d.getMonth() + 1).padStart(2, "0"),
+          day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      function fmtDateShort(d) {
+        return d.toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        });
+      }
+      function fmtDateLong(d) {
+        return d.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+
+      function buildSchedule() {
+        const dates = [];
+        let d = new Date(PROGRAM_START);
+        while (d <= PROGRAM_END) {
+          const wd = d.getDay(); // Sun=0, Tue=2, Thu=4
+          if (wd === 0 || wd === 2 || wd === 4) dates.push(new Date(d));
+          d.setDate(d.getDate() + 1);
+        }
+        const schedule = [];
+        let phaseCursor = 0,
+          sessionInPhase = 0;
+        let phase = PHASES[phaseCursor];
+
+        dates.forEach((date) => {
+          if (
+            sessionInPhase >= phase.sessions &&
+            phaseCursor < PHASES.length - 1
+          ) {
+            phaseCursor++;
+            phase = PHASES[phaseCursor];
+            sessionInPhase = 0;
+          }
+          const iso = toISODate(date);
+          const weekInPhase = Math.floor(sessionInPhase / 3); // 0-based
+          const isRecovery = RECOVERY_DATES.includes(iso);
+
+          let exercises = [];
+          if (!isRecovery) {
+            exercises = phase.exercises.map((ex) => {
+              const reps = Math.min(
+                ex.repsStart + ex.repsInc * weekInPhase,
+                ex.repsCap,
+              );
+              return {
+                name: ex.name,
+                cue: ex.cue,
+                sets: ex.sets,
+                reps: Math.round(reps),
+                unit: ex.unit,
+              };
+            });
+          }
+
+          schedule.push({
+            date: iso,
+            dateObj: date,
+            dayName: date.toLocaleDateString("en-US", { weekday: "short" }),
+            phaseId: phase.id,
+            phaseName: phase.name,
+            phaseFocus: phase.focus,
+            weekInPhase: weekInPhase + 1,
+            isRecovery,
+            exercises,
+          });
+          sessionInPhase++;
+        });
+        return schedule;
+      }
+
+      const SCHEDULE = buildSchedule();
+
+      /* ---------------- storage ---------------- */
+      function loadLog() {
+        try {
+          return JSON.parse(localStorage.getItem("plyoLog") || "{}");
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveLog(log) {
+        localStorage.setItem("plyoLog", JSON.stringify(log));
+      }
+
+      function ensureLogEntry(log, date) {
+        if (!log[date])
+          log[date] = { done: false, sets: {}, rpe: null, notes: "" };
+        return log[date];
+      }
+
+      /* ---------------- navigation ---------------- */
+      let activeSchedDetailDate = null;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((b) => b.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-panel")
+            .forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document
+            .getElementById("tab-" + btn.dataset.tab)
+            .classList.add("active");
+          if (btn.dataset.tab === "schedule") {
+            activeSchedDetailDate = null;
+            renderSchedule();
+          }
+          if (btn.dataset.tab === "progress") renderProgress();
+        });
+      });
+
+      /* ---------------- session card renderer (shared) ---------------- */
+      function renderSessionCard(session, opts) {
+        opts = opts || {};
+        const log = loadLog();
+        const entry = ensureLogEntry(log, session.date);
+        const dateObj = new Date(session.date + "T00:00:00");
+        const isFuture = session.date > toISODate(new Date());
+
+        let html = "";
+        if (opts.backLabel) {
+          html += `<a class="back-link" data-action="back">${opts.backLabel}</a>`;
+        }
+
+        html += `<div class="card">
+    <span class="pill ${session.isRecovery ? "gold" : ""}">${session.isRecovery ? "Recovery Day" : "Phase " + session.phaseId + " · " + session.phaseName}</span>
+    <div class="big-date">${fmtDateLong(dateObj)}</div>
+    <div class="muted">${opts.subLabel || ""}</div>
+    <div class="focus-text">${session.isRecovery ? RECOVERY_SESSION.focus : session.phaseFocus}</div>
+  </div>`;
+
+        if (session.isRecovery) {
+          html += `<div class="card">
+      <h3>Today</h3>
+      <ul class="checklist">
+        ${RECOVERY_SESSION.items.map((it) => `<li><span class="check-dot">•</span>${it}</li>`).join("")}
+      </ul>
+    </div>`;
+        } else {
+          html += `<div class="card">
+      <h3>🔥 Warm-up (~3 min)</h3>
+      <ul class="checklist">
+        ${GENERIC_WARMUP.map((w, i) => `<li><span class="check-dot" data-action="toggle-warm" data-i="${i}">${"•"}</span>${w}</li>`).join("")}
+      </ul>
+    </div>`;
+
+          html += `<div class="card"><h3>💥 Plyometric Work — ${session.exercises.length} exercises × 2 sets</h3>`;
+          session.exercises.forEach((ex, exIdx) => {
+            const exSets = entry.sets[exIdx] || [];
+            html += `<div class="exercise">
+        <div class="exercise-top">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-rx">${ex.sets} × ${ex.reps} ${ex.unit}</div>
+        </div>
+        <div class="exercise-cue">${ex.cue}</div>
+        <div class="sets-row">
+          ${Array.from({ length: ex.sets })
+            .map(
+              (_, setIdx) => `
+            <button class="set-btn ${exSets[setIdx] ? "done" : ""}" data-action="toggle-set" data-ex="${exIdx}" data-set="${setIdx}">${setIdx + 1}</button>
+          `,
+            )
+            .join("")}
+          <button class="rest-btn" data-action="rest" data-seconds="45">▶ Rest 45s</button>
+        </div>
+      </div>`;
+          });
+          html += `</div>`;
+
+          html += `<div class="card">
+      <h3>🧘 Cool-down (~2 min)</h3>
+      <ul class="checklist">
+        ${GENERIC_COOLDOWN.map((w, i) => `<li><span class="check-dot" data-action="toggle-cool" data-i="${i}">•</span>${w}</li>`).join("")}
+      </ul>
+    </div>`;
+        }
+
+        html += `<div class="card">
+    <div class="field-label">Effort (RPE 1–10, optional)</div>
+    <input type="range" min="1" max="10" value="${entry.rpe || 5}" data-action="rpe">
+    <div class="field-label">Notes (optional)</div>
+    <textarea placeholder="How did it feel? Anything to adjust next time?" data-action="notes">${entry.notes || ""}</textarea>
+  </div>`;
+
+        html += `<button class="btn ${entry.done ? "btn-primary done" : "btn-primary"}" data-action="complete">
+    ${entry.done ? "✓ Completed — tap to undo" : isFuture ? "✅ Mark Complete (early)" : "✅ Mark Workout Complete"}
+  </button>`;
+
+        return html;
+      }
+
+      /* ---------------- TODAY tab ---------------- */
+      function getCurrentSessionIndex() {
+        const todayKey = toISODate(new Date());
+        let idx = SCHEDULE.findIndex((s) => s.date >= todayKey);
+        return idx;
+      }
+
+      function renderToday() {
+        const container = document.getElementById("tab-today");
+        const idx = getCurrentSessionIndex();
+
+        if (idx === -1) {
+          container.innerHTML = `<div class="card"><h2>🎉 Program complete!</h2><p class="muted">You've reached the end of the 6-month plan (12/31/2026). Check the Progress tab for your full summary.</p></div>`;
+          return;
+        }
+        const session = SCHEDULE[idx];
+        const todayKey = toISODate(new Date());
+        const isToday = session.date === todayKey;
+        const subLabel = isToday
+          ? "Today's Workout"
+          : `Next Workout — Session ${idx + 1} of ${SCHEDULE.length}`;
+        container.innerHTML = renderSessionCard(session, { subLabel });
+        bindCardActions(container, session.date);
+      }
+
+      /* ---------------- SCHEDULE tab ---------------- */
+      function renderSchedule() {
+        const container = document.getElementById("tab-schedule");
+        if (activeSchedDetailDate) {
+          const session = SCHEDULE.find(
+            (s) => s.date === activeSchedDetailDate,
+          );
+          container.innerHTML = renderSessionCard(session, {
+            backLabel: "← Back to full schedule",
+          });
+          bindCardActions(container, session.date);
+          container
+            .querySelector('[data-action="back"]')
+            .addEventListener("click", () => {
+              activeSchedDetailDate = null;
+              renderSchedule();
+            });
+          return;
+        }
+
+        const log = loadLog();
+        const todayKey = toISODate(new Date());
+        let html = `<div class="card"><h2>Full 6-Month Schedule</h2><p class="muted">${SCHEDULE.length} sessions · Tue/Thu/Sun · Jun 23 – Dec 31, 2026. Tap any session to view or log it.</p></div>`;
+
+        let lastPhase = null,
+          lastWeek = null;
+        SCHEDULE.forEach((s) => {
+          if (s.phaseId !== lastPhase) {
+            html += `<div class="week-header">Phase ${s.phaseId} — ${s.phaseName}</div>`;
+            lastPhase = s.phaseId;
+            lastWeek = null;
+          }
+          const entry = log[s.date];
+          let statusClass = "",
+            statusIcon = "";
+          if (entry && entry.done) {
+            statusClass = "done";
+            statusIcon = "✓";
+          } else if (s.date === todayKey) {
+            statusClass = "today";
+            statusIcon = "•";
+          } else if (s.date < todayKey) {
+            statusClass = "missed";
+            statusIcon = "!";
+          } else {
+            statusIcon = "";
+          }
+
+          html += `<div class="sched-row" data-action="open-detail" data-date="${s.date}">
+      <div class="sched-status ${statusClass}">${statusIcon}</div>
+      <div class="sched-main">
+        <div class="sched-date">${fmtDateShort(s.dateObj)}${s.isRecovery ? " · Recovery" : ""}</div>
+        <div class="sched-phase">Week ${s.weekInPhase} of Phase ${s.phaseId}</div>
+      </div>
+    </div>`;
+        });
+
+        container.innerHTML = html;
+        container
+          .querySelectorAll('[data-action="open-detail"]')
+          .forEach((row) => {
+            row.addEventListener("click", () => {
+              activeSchedDetailDate = row.dataset.date;
+              renderSchedule();
+            });
+          });
+      }
+
+      /* ---------------- PROGRESS tab ---------------- */
+      function renderProgress() {
+        const container = document.getElementById("tab-progress");
+        const log = loadLog();
+        const todayKey = toISODate(new Date());
+
+        let completed = 0;
+        const byPhase = {};
+        PHASES.forEach(
+          (p) => (byPhase[p.id] = { total: 0, done: 0, name: p.name }),
+        );
+        SCHEDULE.forEach((s) => {
+          byPhase[s.phaseId].total++;
+          if (log[s.date] && log[s.date].done) {
+            completed++;
+            byPhase[s.phaseId].done++;
+          }
+        });
+
+        let streak = 0;
+        for (let i = SCHEDULE.length - 1; i >= 0; i--) {
+          if (SCHEDULE[i].date > todayKey) continue;
+          if (log[SCHEDULE[i].date] && log[SCHEDULE[i].date].done) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+
+        const pct = Math.round((completed / SCHEDULE.length) * 100);
+
+        let html = `<div class="card"><h2>Your Progress</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num">${completed}/${SCHEDULE.length}</div><div class="stat-label">Sessions logged</div></div>
+      <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-label">Program complete</div></div>
+      <div class="stat-box"><div class="stat-num">${streak}</div><div class="stat-label">Current streak</div></div>
+      <div class="stat-box"><div class="stat-num">${Math.max(0, Math.ceil((PROGRAM_END - new Date()) / 86400000))}</div><div class="stat-label">Days to 12/31/26</div></div>
+    </div>
+  </div>`;
+
+        html += `<div class="card"><h3>Completion by Phase</h3>`;
+        PHASES.forEach((p) => {
+          const b = byPhase[p.id];
+          const pp = b.total ? Math.round((b.done / b.total) * 100) : 0;
+          html += `<div class="phase-bar-row">
+      <div class="phase-bar-label"><span>Phase ${p.id} · ${p.name}</span><span>${b.done}/${b.total}</span></div>
+      <div class="phase-bar-track"><div class="phase-bar-fill" style="width:${pp}%"></div></div>
+    </div>`;
+        });
+        html += `</div>`;
+
+        container.innerHTML = html;
+      }
+
+      /* ---------------- INFO tab ---------------- */
+      function renderInfo() {
+        const container = document.getElementById("tab-info");
+        let html = `<div class="card">
+    <h2>About This Plan</h2>
+    <p class="muted">A 6-month progressive plyometric program (Jun 23 – Dec 31, 2026) built to safely develop explosive power for more clubhead speed and driving distance. 3 sessions/week (Tue/Thu/Sun), ~20 minutes each, 3–4 plyometric exercises × 2 sets, progressing gradually across 5 phases.</p>
+  </div>`;
+
+        html += `<div class="safety-box">
+    <b>Before you start:</b> Get clearance from your doctor before beginning plyometric training, especially given the joint impact involved. Always warm up first, prioritize soft/quiet landings over speed or height, and stop immediately if you feel sharp pain, dizziness, chest symptoms, or any loss of balance/control. Train when fresh — never push explosive work on a fatigued or sore day. Full recovery between sets matters more than rushing through reps.
+  </div>`;
+
+        html += `<div class="card"><h3>Equipment</h3><p class="muted">A sturdy step or low box (6–12 in) and a light medicine ball (4–8 lb). Everything else is bodyweight.</p></div>`;
+
+        html += `<div class="card"><h3>Program Phases</h3>
+    <table class="info-table">
+      <tr><th>Phase</th><th>Sessions</th><th>Focus</th></tr>
+      ${PHASES.map((p) => `<tr><td><b>${p.id}. ${p.name}</b></td><td>${p.sessions}</td><td>${p.focus}</td></tr>`).join("")}
+    </table>
+  </div>`;
+
+        html += `<div class="card"><h3>Data &amp; Privacy</h3><p class="muted">All workout logs are stored only on this device (browser local storage) — nothing is uploaded anywhere.</p>
+    <button class="btn btn-danger" data-action="reset-progress">Reset All Progress</button>
+  </div>`;
+
+        container.innerHTML = html;
+        container
+          .querySelector('[data-action="reset-progress"]')
+          .addEventListener("click", () => {
+            if (
+              confirm(
+                "This will erase all logged workouts on this device. Continue?",
+              )
+            ) {
+              localStorage.removeItem("plyoLog");
+              renderToday();
+              renderProgress();
+              alert("Progress reset.");
+            }
+          });
+      }
+
+      /* ---------------- shared card action binding ---------------- */
+      function bindCardActions(container, date) {
+        const log = loadLog();
+        const entry = ensureLogEntry(log, date);
+
+        container
+          .querySelectorAll('[data-action="toggle-set"]')
+          .forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const exIdx = btn.dataset.ex,
+                setIdx = btn.dataset.set;
+              const l = loadLog();
+              const e = ensureLogEntry(l, date);
+              if (!e.sets[exIdx]) e.sets[exIdx] = [];
+              e.sets[exIdx][setIdx] = !e.sets[exIdx][setIdx];
+              saveLog(l);
+              btn.classList.toggle("done");
+            });
+          });
+
+        container
+          .querySelectorAll(
+            '[data-action="toggle-warm"],[data-action="toggle-cool"]',
+          )
+          .forEach((dot) => {
+            dot.addEventListener("click", () => dot.classList.toggle("on"));
+          });
+
+        const rpeInput = container.querySelector('[data-action="rpe"]');
+        if (rpeInput)
+          rpeInput.addEventListener("change", () => {
+            const l = loadLog();
+            const e = ensureLogEntry(l, date);
+            e.rpe = rpeInput.value;
+            saveLog(l);
+          });
+        const notesInput = container.querySelector('[data-action="notes"]');
+        if (notesInput)
+          notesInput.addEventListener("blur", () => {
+            const l = loadLog();
+            const e = ensureLogEntry(l, date);
+            e.notes = notesInput.value;
+            saveLog(l);
+          });
+
+        container.querySelectorAll('[data-action="rest"]').forEach((btn) => {
+          btn.addEventListener("click", () =>
+            startRest(btn, parseInt(btn.dataset.seconds, 10)),
+          );
+        });
+
+        const completeBtn = container.querySelector('[data-action="complete"]');
+        if (completeBtn)
+          completeBtn.addEventListener("click", () => {
+            const l = loadLog();
+            const e = ensureLogEntry(l, date);
+            e.done = !e.done;
+            e.completedAt = e.done ? new Date().toISOString() : null;
+            saveLog(l);
+            if (activeSchedDetailDate) renderSchedule();
+            else renderToday();
+          });
+      }
+
+      /* ---------------- rest timer ---------------- */
+      function startRest(btn, seconds) {
+        if (btn.dataset.running === "1") return;
+        btn.dataset.running = "1";
+        const orig = btn.textContent;
+        let remaining = seconds;
+        btn.textContent = `⏱ ${remaining}s`;
+        const timer = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(timer);
+            btn.dataset.running = "0";
+            btn.textContent = "✓ Ready";
+            try {
+              if (navigator.vibrate) navigator.vibrate(200);
+            } catch (e) {}
+            playBeep();
+            setTimeout(() => {
+              btn.textContent = orig;
+            }, 1500);
+          } else {
+            btn.textContent = `⏱ ${remaining}s`;
+          }
+        }, 1000);
+      }
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = 880;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+          setTimeout(() => ctx.close(), 300);
+        } catch (e) {}
+      }
+
+      /* ---------------- boot ---------------- */
+      document.getElementById("headerDate").textContent = fmtDateLong(
+        new Date(),
+      );
+      renderToday();
+      renderInfo();
+    </script>
+  </body>
+</html>
